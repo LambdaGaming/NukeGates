@@ -25,22 +25,20 @@ public class EventHandlers
 		var gateA = Door.Get( "GATE_A" );
 		var gateB = Door.Get( "GATE_B" );
 		int mode = plugin.Config.GateMode;
-		int realMode = mode == 0 ? rand.Next( 1, 4 ) : mode;
-		switch ( realMode )
+		if ( mode == 0 )
+			mode = rand.Next( 1, 4 );
+		switch ( mode )
 		{
-			case 1: {
-				gateA.IsOpen = true;
+			case 1:
+				gateA.IsOpen = false;
 				break;
-			}
-			case 2: {
-				gateB.IsOpen = true;
+			case 2:
+				gateB.IsOpen = false;
 				break;
-			}
-			case 3: {
-				gateA.IsOpen = true;
-				gateB.IsOpen = true;
+			case 3:
+				gateA.IsOpen = false;
+				gateB.IsOpen = false;
 				break;
-			}
 		}
 	}
 
