@@ -9,27 +9,52 @@ namespace NukeGates;
 public class EventHandlers
 {
 	private Plugin plugin;
+	Random rand = new Random();
 	public EventHandlers( Plugin plugin ) => this.plugin = plugin;
 
-	public void SetGates( bool open )
+	public void OpenGates()
 	{
 		var gateA = Door.Get( "GATE_A" );
 		var gateB = Door.Get( "GATE_B" );
-		gateA.IsOpen = open;
-		gateB.IsOpen = open;
+		gateA.IsOpen = true;
+		gateB.IsOpen = true;
+	}
+
+	public void CloseGates()
+	{
+		var gateA = Door.Get( "GATE_A" );
+		var gateB = Door.Get( "GATE_B" );
+		int mode = plugin.Config.GateMode;
+		int realMode = mode == 0 ? rand.Next( 1, 4 ) : mode;
+		switch ( realMode )
+		{
+			case 1: {
+				gateA.IsOpen = true;
+				break;
+			}
+			case 2: {
+				gateB.IsOpen = true;
+				break;
+			}
+			case 3: {
+				gateA.IsOpen = true;
+				gateB.IsOpen = true;
+				break;
+			}
+		}
 	}
 
 	public void OnWarheadStart( StartingEventArgs ev )
 	{
 		Timing.CallDelayed( plugin.Config.CloseTime, () => {
 			if ( Warhead.IsInProgress )
-				SetGates( false );
+				CloseGates();
 		} );
 		if ( plugin.Config.ReopenTime > 0 )
 		{
 			Timing.CallDelayed( Warhead.DetonationTimer - plugin.Config.ReopenTime, () => {
 				if ( Warhead.IsInProgress )
-					SetGates( true );
+					OpenGates();
 			} );
 		}
 	}
