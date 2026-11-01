@@ -1,4 +1,5 @@
-﻿using Exiled.API.Features;
+﻿using Exiled.API.Enums;
+using Exiled.API.Features;
 using Exiled.API.Features.Doors;
 using Exiled.Events.EventArgs.Player;
 using Exiled.Events.EventArgs.Warhead;
@@ -9,21 +10,21 @@ namespace NukeGates;
 public class EventHandlers
 {
 	private Plugin plugin;
-	Random rand = new Random();
+    private Random rand = new();
 	public EventHandlers( Plugin plugin ) => this.plugin = plugin;
 
 	public void OpenGates()
 	{
-		var gateA = Door.Get( "GATE_A" );
-		var gateB = Door.Get( "GATE_B" );
+		var gateA = Door.Get( DoorType.GateA );
+		var gateB = Door.Get( DoorType.GateB );
 		gateA.IsOpen = true;
 		gateB.IsOpen = true;
 	}
 
 	public void CloseGates()
 	{
-		var gateA = Door.Get( "GATE_A" );
-		var gateB = Door.Get( "GATE_B" );
+		var gateA = Door.Get( DoorType.GateA );
+		var gateB = Door.Get( DoorType.GateB );
 		int mode = plugin.Config.GateMode;
 		if ( mode == 0 )
 			mode = rand.Next( 1, 4 );
@@ -67,9 +68,7 @@ public class EventHandlers
 		if ( Warhead.IsInProgress && ev.Door.IsGate && plugin.Config.KeycardWhitelist.Length > 0 && ev.Player.CurrentItem != null )
 		{
 			if ( !plugin.Config.KeycardWhitelist.Contains( ev.Player.CurrentItem.Type ) )
-			{
 				ev.IsAllowed = false;
-			}
 		}
 	}
 }
