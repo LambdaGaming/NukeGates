@@ -27,7 +27,7 @@ public class EventHandlers : CustomEventsHandler
 		var checkpointB = Door.Get( "EZ_GATE_B_CHECKPOINT" );
 		int mode = Instance.Config.GateMode;
 		if ( mode == 0 )
-			mode = UnityEngine.Random.Range( 1, 4 );
+			mode = UnityEngine.Random.Range( 1, 5 );
 		switch ( mode )
 		{
 			case 1:
@@ -41,6 +41,9 @@ public class EventHandlers : CustomEventsHandler
 				gateA?.IsOpened = false;
 				gateB?.IsOpened = false;
 				checkpointB?.IsOpened = false;
+				break;
+			default:
+				// 25% chance to not do anything
 				break;
 		}
 	}
@@ -57,6 +60,17 @@ public class EventHandlers : CustomEventsHandler
 				if ( Warhead.IsDetonationInProgress )
 					OpenGates();
 			} );
+		}
+	}
+
+	public override void OnWarheadStopped( WarheadStoppedEventArgs ev )
+	{
+		if ( Instance.Config.OpenAfterCancel )
+		{
+			var gateA = Door.Get( DoorName.EzGateA );
+			var gateB = Door.Get( DoorName.EzGateB );
+			gateA?.IsOpened = true;
+			gateB?.IsOpened = true;
 		}
 	}
 

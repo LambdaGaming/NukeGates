@@ -7,7 +7,7 @@ namespace NukeGates;
 internal class NukeGates : Plugin<Config>
 {
 	public override string Name => "Nuke Gates";
-	public override string Description => "Closes Gate A and Gate B a set amount of time after the nuke button is pressed.";
+	public override string Description => "Random chance of closing only Gate A, only Gate B, both gates, or neither gate after the nuke is activated.";
 	public override string Author { get; } = "OPGman";
     public override Version Version => new( 3, 0, 0 );
     public override Version RequiredApiVersion { get; } = new Version( LabApiProperties.CompiledVersion );

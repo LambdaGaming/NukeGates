@@ -18,5 +18,8 @@ public class Config
     public bool CanScpsLeave { get; set; } = false;
 
     [Description("Set what gates should be closed. 0 for random, 1 for only Gate A, 2 for only Gate B, 3 for both gates.")]
-    public int GateMode { get; set; } = 3;
+    public int GateMode { get; set; } = 0;
+
+	[Description( "Whether or not the gates should open if the nuke is cancelled." )]
+	public bool OpenAfterCancel { get; set; } = false;
 }
