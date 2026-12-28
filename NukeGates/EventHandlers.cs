@@ -14,14 +14,17 @@ public class EventHandlers : CustomEventsHandler
 	{
 		var gateA = Door.Get( DoorName.EzGateA );
 		var gateB = Door.Get( DoorName.EzGateB );
+		var checkpointB = Door.Get( "EZ_GATE_B_CHECKPOINT" ); // Doesn't have an enum value yet
 		gateA?.IsOpened = true;
 		gateB?.IsOpened = true;
+		checkpointB?.IsOpened = true;
 	}
 
 	public void CloseGates()
 	{
 		var gateA = Door.Get( DoorName.EzGateA );
 		var gateB = Door.Get( DoorName.EzGateB );
+		var checkpointB = Door.Get( "EZ_GATE_B_CHECKPOINT" );
 		int mode = Instance.Config.GateMode;
 		if ( mode == 0 )
 			mode = UnityEngine.Random.Range( 1, 4 );
@@ -32,10 +35,12 @@ public class EventHandlers : CustomEventsHandler
 				break;
 			case 2:
 				gateB?.IsOpened = false;
+				checkpointB?.IsOpened = false;
 				break;
 			case 3:
 				gateA?.IsOpened = false;
 				gateB?.IsOpened = false;
+				checkpointB?.IsOpened = false;
 				break;
 		}
 	}
@@ -57,7 +62,7 @@ public class EventHandlers : CustomEventsHandler
 
 	public override void OnPlayerInteractingDoor( PlayerInteractingDoorEventArgs ev )
 	{
-		bool isGate = ev.Door.DoorName == DoorName.EzGateA || ev.Door.DoorName == DoorName.EzGateB;
+		bool isGate = ev.Door.DoorName == DoorName.EzGateA || ev.Door.DoorName == DoorName.EzGateB || ev.Door.NameTag == "EZ_GATE_B_CHECKPOINT";
 		if ( ev.Player.IsSCP && Instance.Config.CanScpsLeave && Warhead.IsDetonationInProgress && isGate )
 		{
 			ev.IsAllowed = true;
