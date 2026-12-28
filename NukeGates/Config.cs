@@ -1,16 +1,10 @@
 using System.ComponentModel;
-using Exiled.API.Interfaces;
+using InventorySystem.Items;
 
 namespace NukeGates;
 
-public sealed class Config : IConfig
+public class Config
 {
-	[Description( "Indicates whether the plugin is enabled or not" )]
-	public bool IsEnabled { get; set; } = true;
-
-	[Description( "Whether or not debug messages should be shown in the console." )]
-	public bool Debug { get; set; } = false;
-
 	[Description( "Time in seconds before the gates close after the nuke button is pressed." )]
 	public float CloseTime { get; set; } = 30.0f;
 
@@ -18,7 +12,7 @@ public sealed class Config : IConfig
 	public float ReopenTime { get; set; } = 0;
 
 	[Description( "List of keycard itemtypes that can open the gates once they close. Leave blank to disable." )]
-	public ItemType[] KeycardWhitelist { get; set; } = { ItemType.KeycardO5 };
+	public ItemType[] KeycardWhitelist { get; set; } = [ItemType.KeycardO5];
 
 	[Description( "Whether or not SCPs should be able to open closed gates." )]
     public bool CanScpsLeave { get; set; } = false;

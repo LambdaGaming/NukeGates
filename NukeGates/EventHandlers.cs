@@ -1,73 +1,71 @@
-﻿using Exiled.API.Enums;
-using Exiled.API.Features;
-using Exiled.API.Features.Doors;
-using Exiled.Events.EventArgs.Player;
-using Exiled.Events.EventArgs.Warhead;
+﻿using LabApi.Events.Arguments.PlayerEvents;
+using LabApi.Events.Arguments.WarheadEvents;
+using LabApi.Events.CustomHandlers;
+using LabApi.Features.Enums;
+using LabApi.Features.Wrappers;
 using MEC;
+using static NukeGates.NukeGates;
 
 namespace NukeGates;
 
-public class EventHandlers
+public class EventHandlers : CustomEventsHandler
 {
-	private Plugin plugin;
-    private Random rand = new();
-	public EventHandlers( Plugin plugin ) => this.plugin = plugin;
-
 	public void OpenGates()
 	{
-		var gateA = Door.Get( DoorType.GateA );
-		var gateB = Door.Get( DoorType.GateB );
-		gateA.IsOpen = true;
-		gateB.IsOpen = true;
+		var gateA = Door.Get( DoorName.EzGateA );
+		var gateB = Door.Get( DoorName.EzGateB );
+		gateA?.IsOpened = true;
+		gateB?.IsOpened = true;
 	}
 
 	public void CloseGates()
 	{
-		var gateA = Door.Get( DoorType.GateA );
-		var gateB = Door.Get( DoorType.GateB );
-		int mode = plugin.Config.GateMode;
+		var gateA = Door.Get( DoorName.EzGateA );
+		var gateB = Door.Get( DoorName.EzGateB );
+		int mode = Instance.Config.GateMode;
 		if ( mode == 0 )
-			mode = rand.Next( 1, 4 );
+			mode = UnityEngine.Random.Range( 1, 4 );
 		switch ( mode )
 		{
 			case 1:
-				gateA.IsOpen = false;
+				gateA?.IsOpened = false;
 				break;
 			case 2:
-				gateB.IsOpen = false;
+				gateB?.IsOpened = false;
 				break;
 			case 3:
-				gateA.IsOpen = false;
-				gateB.IsOpen = false;
+				gateA?.IsOpened = false;
+				gateB?.IsOpened = false;
 				break;
 		}
 	}
 
-	public void OnWarheadStart( StartingEventArgs ev )
+	public override void OnWarheadStarted( WarheadStartedEventArgs ev )
 	{
-		Timing.CallDelayed( plugin.Config.CloseTime, () => {
-			if ( Warhead.IsInProgress )
+		Timing.CallDelayed( Instance.Config.CloseTime, () => {
+			if ( Warhead.IsDetonationInProgress )
 				CloseGates();
 		} );
-		if ( plugin.Config.ReopenTime > 0 )
+		if ( Instance.Config.ReopenTime > 0 )
 		{
-			Timing.CallDelayed( Warhead.DetonationTimer - plugin.Config.ReopenTime, () => {
-				if ( Warhead.IsInProgress )
+			Timing.CallDelayed( Warhead.DetonationTime - Instance.Config.ReopenTime, () => {
+				if ( Warhead.IsDetonationInProgress )
 					OpenGates();
 			} );
 		}
 	}
 
-	public void OnDoorUse( InteractingDoorEventArgs ev )
+	public override void OnPlayerInteractingDoor( PlayerInteractingDoorEventArgs ev )
 	{
-		if ( ev.Player.IsScp && plugin.Config.CanScpsLeave && Warhead.IsInProgress && ev.Door.IsGate )
+		bool isGate = ev.Door.DoorName == DoorName.EzGateA || ev.Door.DoorName == DoorName.EzGateB;
+		if ( ev.Player.IsSCP && Instance.Config.CanScpsLeave && Warhead.IsDetonationInProgress && isGate )
 		{
 			ev.IsAllowed = true;
 			return;
 		}
-		if ( Warhead.IsInProgress && ev.Door.IsGate && plugin.Config.KeycardWhitelist.Length > 0 && ev.Player.CurrentItem != null )
+		if ( Warhead.IsDetonationInProgress && isGate && Instance.Config.KeycardWhitelist.Length > 0 && ev.Player.CurrentItem != null )
 		{
-			if ( !plugin.Config.KeycardWhitelist.Contains( ev.Player.CurrentItem.Type ) )
+			if ( !Instance.Config.KeycardWhitelist.Contains( ev.Player.CurrentItem.Type ) )
 				ev.IsAllowed = false;
 		}
 	}

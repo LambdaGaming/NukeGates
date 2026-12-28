@@ -1,30 +1,29 @@
-using Exiled.API.Enums;
-using Exiled.API.Features;
-using events = Exiled.Events.Handlers;
+using LabApi.Events.CustomHandlers;
+using LabApi.Features;
+using LabApi.Loader.Features.Plugins;
 
 namespace NukeGates;
 
-public class Plugin : Plugin<Config>
+internal class NukeGates : Plugin<Config>
 {
-	private EventHandlers EventHandlers;
-	public override Version Version { get; } = new Version( 2, 0, 0 );
-	public override Version RequiredExiledVersion { get; } = new Version( 9, 14, 0 );
+	public override string Name => "Nuke Gates";
+	public override string Description => "Closes Gate A and Gate B a set amount of time after the nuke button is pressed.";
 	public override string Author { get; } = "OPGman";
-	public override PluginPriority Priority { get; } = PluginPriority.Medium;
+    public override Version Version => new( 3, 0, 0 );
+    public override Version RequiredApiVersion { get; } = new Version( LabApiProperties.CompiledVersion );
 
-	public override void OnEnabled()
+	public static NukeGates Instance = null!;
+	public EventHandlers Events { get; } = new();
+
+	public override void Enable()
 	{
-		base.OnEnabled();
-		EventHandlers = new EventHandlers( this );
-		events.Warhead.Starting += EventHandlers.OnWarheadStart;
-		events.Player.InteractingDoor += EventHandlers.OnDoorUse;
+		Instance = this;
+		CustomHandlersManager.RegisterEventsHandler( Events );
 	}
 
-	public override void OnDisabled()
+	public override void Disable()
 	{
-		base.OnDisabled();
-		events.Warhead.Starting -= EventHandlers.OnWarheadStart;
-		events.Player.InteractingDoor -= EventHandlers.OnDoorUse;
-		EventHandlers = null;
+		Instance = null!;
+		CustomHandlersManager.UnregisterEventsHandler( Events );
 	}
 }
